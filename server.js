@@ -10,7 +10,9 @@ const engine = require('./game/engine');
 
 const START_PORT = Number(process.env.PORT) || 3000;
 const MAX_PORT_TRIES = 12;
-const PUBLIC_URL = (process.env.PUBLIC_URL || '').trim().replace(/\/+$/, '');
+const PUBLIC_URL = (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || '')
+  .trim()
+  .replace(/\/+$/, '');
 const PUBLIC_JOIN_QUERY = (process.env.PUBLIC_JOIN_QUERY || '')
   .trim()
   .replace(/^[?&]+/, '');
@@ -67,6 +69,7 @@ app.get('/health', (req, res) => {
 
 const server = http.createServer(app);
 const io = new Server(server, {
+  path: '/realtime',
   maxHttpBufferSize: 1e7,
   pingInterval: 12000,
   pingTimeout: 24000,
