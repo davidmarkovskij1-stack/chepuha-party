@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060d1c">
+  <title>Чепуха — экран ведущего</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="page page--host">
+  <canvas id="snow" class="snow" aria-hidden="true"></canvas>
+  <canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
+
+  <div id="boot" class="boot">
+    <div class="boot__card">
+      <div class="brand__stitch" aria-hidden="true"></div>
+      <h1 class="brand__title brand__title--small">ЧЕПУХА</h1>
+      <p class="brand__sub">новогодняя</p>
+      <p id="boot-text" class="boot__text">Создаём комнату…</p>
+      <button id="boot-retry" class="btn btn--primary" type="button" hidden>Попробовать снова</button>
+    </div>
+  </div>
+
+  <div id="host-app" class="host-app" hidden>
+    <header class="host-bar">
+      <a class="host-brand" href="/host" aria-label="Чепуха, главная">
+        <span class="host-brand__title">ЧЕПУХА</span>
+        <span class="host-brand__sub">новогодняя</span>
+      </a>
+      <div class="host-pin">
+        <span>PIN</span>
+        <b id="h-pin">----</b>
+      </div>
+      <div class="host-bar__right">
+        <a class="host-bar__join" id="join-url" href="#" target="_blank" rel="noreferrer"></a>
+        <button id="btn-new-room" class="btn btn--ghost btn--sm" type="button">Новая комната</button>
+      </div>
+    </header>
+
+    <main class="host-main">
+      <section id="h-lobby" class="h-view h-view--lobby">
+        <div class="host-lobby">
+          <section class="ticket">
+            <p class="eyebrow">Вход по QR</p>
+            <h1 class="ticket__title">Наведите камеру</h1>
+            <div class="ticket__qr">
+              <img id="qr-img" alt="QR-код для входа в игру">
+            </div>
+            <div class="ticket__pin">
+              <span>PIN</span>
+              <div id="pin-huge" class="pin-digits pin-digits--huge"></div>
+            </div>
+            <p class="ticket__note">Один телефон — один игрок. От 2 до 16 человек.<br>На входе у каждого 1000 ❄️.</p>
+          </section>
+
+          <section class="lobby-side">
+            <div class="lobby-side__head">
+              <p class="eyebrow">Лобби</p>
+              <h2>За столом <b id="player-count" class="badge">0</b></h2>
+              <p class="lobby-side__lead">Баланс сохраняется между играми. Выберите, во что играем.</p>
+            </div>
+
+            <div class="garland">
+              <div class="garland__wire" aria-hidden="true"></div>
+              <div id="host-players" class="garland__players"></div>
+            </div>
+
+            <div class="game-menu">
+              <article class="game-card game-card--chimera">
+                <div class="game-card__top">
+                  <span class="game-card__emoji" aria-hidden="true">🎨</span>
+                  <div>
+                    <p class="game-card__kicker">Игра 1 · рисуем</p>
+                    <h3>Сборный персонаж</h3>
+                  </div>
+                </div>
+                <p class="game-card__text">Каждый рисует свою часть, потом все голосуют звёздами. Топ-3 персонажа приносят авторам <b>+500 / +300 / +150 ❄️</b>.</p>
+                <div class="game-card__foot">
+                  <label class="duration">
+                    <span>Время на рисунок</span>
+                    <select id="host-duration">
+                      <option value="60">60 секунд</option>
+                      <option value="75">75 секунд</option>
+                      <option value="90" selected>90 секунд</option>
+                    </select>
+                  </label>
+                  <button id="btn-start-chimera" class="btn btn--primary" type="button" disabled>Запустить</button>
+                </div>
+              </article>
+
+              <article class="game-card game-card--auction">
+                <div class="game-card__top">
+                  <span class="game-card__emoji" aria-hidden="true">🎁</span>
+                  <div>
+                    <p class="game-card__kicker">Игра 2 · торгуемся</p>
+                    <h3>Рождественский аукцион</h3>
+                  </div>
+                </div>
+                <p class="game-card__text">8 закрытых коробок, 25 секунд на торги. Внутри — призы, ловушки и хаос. Победитель платит ставку, но может уйти в минус.</p>
+                <div class="game-card__foot game-card__foot--end">
+                  <span class="game-card__meta">18 лотов · 8 раундов</span>
+                  <button id="btn-start-auction" class="btn btn--primary" type="button" disabled>Запустить</button>
+                </div>
+              </article>
+            </div>
+
+            <p id="start-hint" class="hint">Нужно минимум 2 игрока — позовите кого-нибудь</p>
+          </section>
+        </div>
+
+        <ol class="steps">
+          <li><b>1</b><span>Сканируй QR</span></li>
+          <li><b>2</b><span>Выбери игру на экране</span></li>
+          <li><b>3</b><span>Рисуй или торгуйся</span></li>
+          <li><b>4</b><span>Смотри общий зачёт</span></li>
+        </ol>
+      </section>
+
+      <section id="h-draw" class="h-view h-view--draw" hidden>
+        <header class="host-draw__head">
+          <p class="eyebrow">Сборный персонаж · рисуем</p>
+          <h1 id="draw-title">Половина монстра — уже искусство</h1>
+          <div id="draw-clock-h" class="big-clock">1:30</div>
+          <p id="draw-sub" class="host-draw__sub"></p>
+        </header>
+        <div id="blueprints" class="blueprints"></div>
+        <button id="btn-enddraw" class="btn btn--ghost" type="button">Хватит, собираем монстров</button>
+      </section>
+
+      <section id="h-present" class="h-view h-view--present" hidden>
+        <header class="present-head">
+          <div class="present-progress">
+            <span>Персонаж <b id="pres-index">1</b> / <b id="pres-total">3</b></span>
+            <div id="pres-dots" class="dots-track" aria-hidden="true"></div>
+          </div>
+          <div class="vote-meter">
+            <span>Голоса <b id="votes-count">0</b> / <b id="votes-total">0</b></span>
+            <div class="meter"><i id="votes-bar"></i></div>
+          </div>
+        </header>
+
+        <div class="present-grid">
+          <div class="present-stage">
+            <div class="spotlight" aria-hidden="true"></div>
+            <div id="collage" class="stage collage-fit"></div>
+          </div>
+
+          <aside class="plaque">
+            <p class="plaque__kicker">Экспонат <b id="plaque-no">01</b></p>
+            <h2 class="plaque__title">Собранный монстр</h2>
+            <div id="present-meta" class="plaque__meta"></div>
+            <div class="plaque__footer">
+              <p id="present-note">Голосуйте на телефонах: 1–5 звёзд. За своего персонажа нельзя.</p>
+              <button id="btn-next" class="btn btn--primary" type="button">Дальше</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="h-auction" class="h-view h-view--auction" hidden>
+        <header class="auction-h__head">
+          <div>
+            <p class="eyebrow" id="a-h-kicker">Лот 1 из 8</p>
+            <h1 id="a-h-title">Закрытая коробка</h1>
+            <p id="a-h-sub" class="auction-h__sub"></p>
+          </div>
+          <div class="auction-h__clock">
+            <b id="a-h-clock">0:06</b>
+            <span id="a-h-clock-label">до торгов</span>
+          </div>
+        </header>
+
+        <div class="auction-h__grid">
+          <div class="auction-h__stage">
+            <div id="a-h-box" class="a-h-box">
+              <span id="a-h-box-no" class="a-h-box__no">№ 1</span>
+              <span id="a-h-box-emoji" class="a-h-box__emoji">🎁</span>
+              <span class="a-h-box__ribbon" aria-hidden="true"></span>
+              <span class="a-h-box__bow" aria-hidden="true">🎀</span>
+              <div id="a-h-prize" class="a-h-prize" hidden>
+                <span id="a-h-prize-emoji" class="a-h-prize__emoji">🎁</span>
+                <b id="a-h-prize-title"></b>
+                <p id="a-h-prize-text"></p>
+                <span id="a-h-prize-value" class="a-h-prize__value"></span>
+              </div>
+            </div>
+            <div class="a-h-lot-info">
+              <h2 id="a-h-lot-title">Название коробки</h2>
+              <p id="a-h-lot-clue">Подсказка</p>
+            </div>
+          </div>
+
+          <aside class="auction-h__panel">
+            <div id="a-h-waiting" class="a-h-panel-block">
+              <span class="a-h-panel__label">Коробка закрыта</span>
+              <p class="a-h-panel__lead">Что внутри — неизвестно. Даже ведущему. Торги начнутся автоматически.</p>
+              <button id="btn-auction-skip" class="btn btn--primary btn--xl" type="button">Открыть торги</button>
+              <p class="hint">Игроки увидят номер, название и подсказку.</p>
+            </div>
+
+            <div id="a-h-bidding" class="a-h-panel-block" hidden>
+              <span class="a-h-panel__label">Текущая ставка</span>
+              <div class="a-h-bid"><b id="a-h-bid">0</b><i>❄️</i></div>
+              <p id="a-h-leader" class="a-h-leader">Ставок пока нет</p>
+              <p id="a-h-bids" class="a-h-bids"></p>
+              <button id="btn-auction-close" class="btn btn--primary btn--xl" type="button">Закрыть торги</button>
+              <p class="hint">Ставки идут с телефонов. Последняя ставка побеждает.</p>
+            </div>
+
+            <div id="a-h-reveal" class="a-h-panel-block" hidden>
+              <span class="a-h-panel__label">Коробка открыта</span>
+              <p id="a-h-winner" class="a-h-winner"></p>
+              <p id="a-h-effect" class="a-h-effect"></p>
+              <p id="a-h-delta" class="a-h-delta"></p>
+              <button id="btn-auction-next" class="btn btn--primary btn--xl" type="button">Следующий лот</button>
+              <p class="hint">Следующий лот откроется автоматически.</p>
+            </div>
+          </aside>
+        </div>
+
+        <div id="a-h-history" class="a-h-history"></div>
+      </section>
+
+      <section id="h-rating" class="h-view h-view--rating" hidden>
+        <header class="rating-h__head">
+          <div>
+            <p class="eyebrow">Общий зачёт</p>
+            <h1 id="r-h-title">Итоги игры</h1>
+            <p id="r-h-sub" class="rating-h__sub"></p>
+          </div>
+          <button id="btn-menu" class="btn btn--primary btn--xl" type="button">Вернуться в меню игр</button>
+        </header>
+
+        <div class="rating-h__grid">
+          <div id="r-h-podium" class="r-h-podium"></div>
+          <aside class="rating-h__side">
+            <div id="r-h-game" class="r-h-game"></div>
+            <div class="r-h-list-wrap">
+              <h2>Все игроки <b id="r-h-count" class="badge">0</b></h2>
+              <div id="r-h-list" class="r-h-list"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="overlay" class="overlay" hidden>
+    <div class="overlay__card">
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="overlay-text">Переподключаемся…</p>
+      <button id="overlay-reload" class="btn btn--ghost" type="button" hidden>Обновить страницу</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/host.js"></script>
+</body>
+</html>

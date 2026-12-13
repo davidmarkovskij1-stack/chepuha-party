@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060d1c">
+  <title>Чепуха — новогодняя вечеринка</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="page page--player">
+  <canvas id="snow" class="snow" aria-hidden="true"></canvas>
+
+  <main class="player-shell">
+    <section id="view-join" class="view view--join is-active">
+      <div class="join-wrap">
+        <header class="brand">
+          <div class="brand__stitch" aria-hidden="true"></div>
+          <h1 class="brand__title">ЧЕПУХА</h1>
+          <p class="brand__sub">новогодняя</p>
+          <p class="brand__lead">Две игры, один вечер. Рисуем сборных монстров и торгуемся за закрытые коробки. Валюта — ❄️ снежинки.</p>
+        </header>
+
+        <form id="join-form" class="card join-card" novalidate>
+          <label class="field">
+            <span class="field__label">PIN комнаты</span>
+            <input id="pin-input" class="input input--pin" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="0000" aria-label="PIN комнаты">
+          </label>
+          <label class="field">
+            <span class="field__label">Твоё имя</span>
+            <input id="name-input" class="input" maxlength="16" placeholder="Снежная Карамелька" autocomplete="nickname" aria-label="Твоё имя">
+          </label>
+          <div class="field">
+            <span class="field__label">Аватар</span>
+            <div id="avatar-grid" class="avatars" role="radiogroup" aria-label="Выбери аватар"></div>
+          </div>
+          <button id="join-btn" class="btn btn--primary btn--xl" type="submit">Войти в игру</button>
+          <p id="join-error" class="form-error" role="alert"></p>
+        </form>
+
+        <p class="join-hint">Сканируй QR с большого экрана — PIN подставится сам. На входе — 1000 ❄️.</p>
+        <a class="host-link" href="/host">Я ведущий · открыть большой экран</a>
+      </div>
+    </section>
+
+    <section id="view-lobby" class="view view--lobby">
+      <div class="lobby">
+        <div class="lobby__top">
+          <div id="lobby-avatar" class="avatar-bubble">🎅</div>
+          <p class="eyebrow">Ты в игре</p>
+          <h2 id="lobby-name" class="lobby__name">Игрок</h2>
+          <div id="lobby-balance" class="balance-pill balance-pill--lg">❄️ <b>1000</b></div>
+          <div class="pin-line">
+            <span class="pin-line__label">PIN</span>
+            <div id="lobby-pin" class="pin-digits"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__head">
+            <span>За столом</span>
+            <b id="lobby-count" class="badge">0</b>
+          </div>
+          <div id="lobby-players" class="chips"></div>
+          <p class="waiting">Ведущий выбирает игру<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></p>
+        </div>
+
+        <div class="lobby-games">
+          <article class="mini-game mini-game--chimera">
+            <span class="mini-game__emoji">🎨</span>
+            <div>
+              <b>Сборный персонаж</b>
+              <p>Рисуем по частям и голосуем. Топ-3 получают +500 / +300 / +150 ❄️.</p>
+            </div>
+          </article>
+          <article class="mini-game mini-game--auction">
+            <span class="mini-game__emoji">🎁</span>
+            <div>
+              <b>Рождественский аукцион</b>
+              <p>8 закрытых коробок. Ставки снежинками, риск и сюрпризы.</p>
+            </div>
+          </article>
+        </div>
+
+        <p class="tip">Пока ждёшь: придумай, как нарисовать мандарин с глазами. И сколько снежинок не жалко за кота в мешке.</p>
+      </div>
+    </section>
+
+    <section id="view-draw" class="view view--draw">
+      <div class="draw">
+        <header class="draw__head">
+          <span id="role-pill" class="role-pill">Верх</span>
+          <span id="draw-clock" class="clock">1:30</span>
+          <span class="ready-pill"><b id="draw-ready">0/0</b> готовы</span>
+        </header>
+
+        <div class="task-note">
+          <span id="task-role" class="task-note__role">Голова и плечи</span>
+          <p id="task-text" class="task-note__text">Задание</p>
+        </div>
+
+        <div id="canvas-wrap" class="canvas-wrap">
+          <div id="canvas-box" class="canvas-box">
+            <canvas id="art" class="canvas canvas--art" aria-label="Холст для рисования"></canvas>
+            <canvas id="guide" class="canvas canvas--guide" aria-hidden="true"></canvas>
+          </div>
+        </div>
+
+        <p class="canvas-hint">Пунктир — линия стыка. На общий коллаж он не попадёт.</p>
+
+        <div class="tools">
+          <div id="color-row" class="colors" role="group" aria-label="Цвета"></div>
+          <div class="tools__row">
+            <div id="size-row" class="sizes" role="group" aria-label="Толщина кисти"></div>
+            <button id="btn-eraser" class="tool" type="button" aria-pressed="false">Ластик</button>
+            <button id="btn-undo" class="tool" type="button">Отменить</button>
+            <button id="btn-clear" class="tool" type="button">Очистить</button>
+          </div>
+          <button id="btn-done" class="btn btn--primary btn--done" type="button">Готово</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-wait" class="view view--wait">
+      <div class="wait">
+        <div class="stamp" aria-hidden="true">✓</div>
+        <h2 class="wait__title">Рисунок улетел</h2>
+        <p class="wait__lead">Смотри на большой экран. Сейчас там будут собирать монстров.</p>
+        <div class="card">
+          <div class="card__head">
+            <span>Готовы</span>
+            <b id="wait-ready" class="badge">0/0</b>
+          </div>
+          <div id="wait-players" class="chips"></div>
+        </div>
+        <p class="tip">Не закрывай вкладку — после игры будет общий зачёт и новая игра.</p>
+      </div>
+    </section>
+
+    <section id="view-vote" class="view view--vote">
+      <div class="vote">
+        <header class="vote__head">
+          <span class="pill">Персонаж <b id="vote-index">1</b> / <b id="vote-total">3</b></span>
+          <span id="vote-clock" class="clock">0:20</span>
+        </header>
+
+        <div id="vote-collage" class="vote__stage collage-fit"></div>
+
+        <div class="vote__panel">
+          <p id="vote-authors" class="vote__authors"></p>
+          <h2 class="vote__title">Насколько эпично?</h2>
+          <div id="stars" class="stars" role="group" aria-label="Оценка от 1 до 5">
+            <button class="star" data-score="1" type="button" aria-label="1 звезда">★</button>
+            <button class="star" data-score="2" type="button" aria-label="2 звезды">★</button>
+            <button class="star" data-score="3" type="button" aria-label="3 звезды">★</button>
+            <button class="star" data-score="4" type="button" aria-label="4 звезды">★</button>
+            <button class="star" data-score="5" type="button" aria-label="5 звёзд">★</button>
+          </div>
+          <p id="vote-note" class="vote__note"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-auction" class="view view--auction">
+      <div class="auction-p">
+        <header class="auction-p__head">
+          <span class="pill">Лот <b id="a-round">1</b> / <b id="a-total">8</b></span>
+          <span id="a-balance" class="balance-pill">❄️ <b>1000</b></span>
+        </header>
+
+        <div id="a-stage-lot" class="a-stage">
+          <p class="eyebrow">Закрытая коробка</p>
+          <div class="a-box" aria-hidden="true">
+            <span id="a-box-no" class="a-box__no">№ 1</span>
+            <span id="a-box-emoji" class="a-box__emoji">🎁</span>
+            <span class="a-box__ribbon"></span>
+            <span class="a-box__bow">🎀</span>
+          </div>
+          <h2 id="a-lot-title" class="a-lot-title">Название коробки</h2>
+          <p id="a-lot-clue" class="a-clue">Подсказка</p>
+          <p class="a-timer">Торги начнутся через <b id="a-lot-clock">0:06</b></p>
+          <p class="a-hint">Что внутри — не знает никто. Даже ведущий. Ну почти.</p>
+        </div>
+
+        <div id="a-stage-bid" class="a-stage" hidden>
+          <p class="eyebrow">Торги идут</p>
+          <div id="a-bid-card" class="a-bid-card">
+            <span class="a-bid-card__label">Текущая ставка</span>
+            <div class="a-bid-card__value"><b id="a-bid">0</b><i>❄️</i></div>
+            <p id="a-leader" class="a-leader">Ставок пока нет</p>
+          </div>
+          <div class="a-timer a-timer--big"><b id="a-bid-clock">0:25</b></div>
+          <div class="a-bid-grid">
+            <button class="btn btn--bid" type="button" data-raise="50">+50</button>
+            <button class="btn btn--bid" type="button" data-raise="100">+100</button>
+            <button class="btn btn--bid" type="button" data-raise="250">+250</button>
+            <button class="btn btn--allin" type="button" data-allin="1">ВА-БАНК</button>
+          </div>
+          <p id="a-bid-note" class="a-note"></p>
+          <p class="a-hint">Победитель платит ставку и получает содержимое. Что там — узнаем вместе.</p>
+        </div>
+
+        <div id="a-stage-reveal" class="a-stage" hidden>
+          <p class="eyebrow">Коробка открыта</p>
+          <div id="a-prize" class="a-prize">
+            <span id="a-prize-emoji" class="a-prize__emoji">🎁</span>
+            <h2 id="a-prize-title" class="a-prize__title">Приз</h2>
+            <p id="a-prize-text" class="a-prize__text"></p>
+            <b id="a-prize-value" class="a-prize__value"></b>
+          </div>
+          <p id="a-reveal-winner" class="a-reveal-winner"></p>
+          <p id="a-reveal-delta" class="a-reveal-delta"></p>
+          <p class="a-timer">Следующий лот через <b id="a-reveal-clock">0:12</b></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-rating" class="view view--rating">
+      <div class="rating">
+        <p class="eyebrow">Общий зачёт</p>
+        <h2 id="r-title" class="rating__title">Итоги игры</h2>
+        <p id="r-sub" class="rating__sub"></p>
+        <div id="r-my" class="r-my card"></div>
+        <div id="r-podium" class="r-podium"></div>
+        <div class="card">
+          <div class="card__head">
+            <span>Все игроки</span>
+            <b id="r-count" class="badge">0</b>
+          </div>
+          <div id="r-list" class="r-list"></div>
+        </div>
+        <p class="tip">Ведущий вернёт всех в меню игр — баланс сохранится. Не закрывай вкладку.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="overlay" class="overlay" hidden>
+    <div class="overlay__card">
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="overlay-text">Переподключаемся…</p>
+      <button id="overlay-reload" class="btn btn--ghost" type="button" hidden>Обновить страницу</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/player.js"></script>
+</body>
+</html>

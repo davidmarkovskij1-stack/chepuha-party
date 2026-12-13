@@ -1,0 +1,18 @@
+{
+  "name": "chepuha-new-year",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Новогодняя вечеринка: сборный персонаж и рождественский аукцион с общими снежинками",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.1"
+  }
+}
