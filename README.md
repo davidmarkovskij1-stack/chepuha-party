@@ -240,7 +240,34 @@ npm start
 сразу в игру. Анонимный Serveo-туннель живёт около 10 минут; для вечеринки
 лучше Render или зарегистрированный SSH-ключ Serveo.
 
-### Вариант 3: Свой Node.js-хостинг
+### Вариант 3: Cloudflare quick tunnel (без аккаунта)
+
+Скачайте `cloudflared.exe` для Windows:
+
+```text
+https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe
+```
+
+Положите его в папку проекта и в отдельном терминале запустите:
+
+```bat
+cloudflared.exe tunnel --url http://127.0.0.1:3000
+```
+
+В выводе появится адрес вида `https://что-то-случайное.trycloudflare.com`.
+Запустите сервер с этим адресом:
+
+```bat
+set PUBLIC_URL=https://что-то-случайное.trycloudflare.com
+npm start
+```
+
+Откройте `PUBLIC_URL/host` — QR-код уже будет вести на публичный адрес. Туннель
+живёт, пока запущен `cloudflared.exe`; при перезапуске адрес меняется. Это
+удобный вариант на вечер, когда компьютер включён. Для адреса, который не зависит
+от компьютера, используйте Render.
+
+### Вариант 4: Свой Node.js-хостинг
 
 Подойдёт любой хостинг с поддержкой WebSocket (Railway, Fly.io, VPS). Команда
 запуска — `npm start`, переменные:
